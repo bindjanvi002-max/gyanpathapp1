@@ -1,0 +1,882 @@
+{
+  "entities": {
+    "StudyItem": {
+      "title": "StudyItem",
+      "description": "A scanned, picked, or typed homework question with its AI-generated step-by-step explanation, optional cached short notes, optional cached practice MCQs, and quiz score.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID (immutable)."
+        },
+        "questionText": {
+          "type": "string",
+          "description": "Transcribed or typed question text (1-4000 chars)."
+        },
+        "inputSource": {
+          "type": "string",
+          "enum": ["CAMERA", "GALLERY", "TEXT"],
+          "description": "How the student submitted the question."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Detected or selected academic subject (1-60 chars)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["EN", "HI", "MR"],
+          "description": "Language of the explanation, notes, and MCQs."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["EASY", "MEDIUM", "HARD"],
+          "description": "Estimated difficulty level."
+        },
+        "finalAnswer": {
+          "type": "string",
+          "description": "Concise highlighted final answer (1-2000 chars)."
+        },
+        "steps": {
+          "type": "array",
+          "description": "Ordered list of explanation step maps (max 20)."
+        },
+        "keyConcept": {
+          "type": "string",
+          "description": "Key formula, rule, or takeaway concept (0-2000 chars)."
+        },
+        "shortNotes": {
+          "type": "object",
+          "description": "Optional cached revision notes map."
+        },
+        "mcqs": {
+          "type": "array",
+          "description": "Optional cached list of practice MCQ maps (max 50)."
+        },
+        "lastQuizScore": {
+          "type": "integer",
+          "description": "Optional latest completed MCQ quiz score (0-50)."
+        },
+        "lastQuizTotal": {
+          "type": "integer",
+          "description": "Optional total questions in latest quiz (0-50)."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the student bookmarked this study item."
+        },
+        "examTrack": {
+          "type": "string",
+          "description": "Optional competitive exam label (e.g., JEE, NEET, UPSC, MHT-CET, SSC, GATE, or custom exam name, 1-60 chars)."
+        },
+        "shortcutMethod": {
+          "type": "string",
+          "description": "Optional topper shortcut / fast calculation trick for competitive exams (0-2000 chars)."
+        },
+        "commonTraps": {
+          "type": "array",
+          "description": "Optional list of common exam traps and silly mistakes to avoid (max 8)."
+        },
+        "eliminationStrategy": {
+          "type": "string",
+          "description": "Optional option-elimination strategy for MCQ exams (0-1500 chars)."
+        },
+        "verificationNote": {
+          "type": "string",
+          "description": "Optional self-verification check summary (dimensions, boundary values, or option cross-check, 0-1200 chars)."
+        },
+        "searchVerified": {
+          "type": "boolean",
+          "description": "Whether the solution was verified against live Google Search."
+        },
+        "webSources": {
+          "type": "array",
+          "description": "Optional list of grounded web source maps ({title, url, domain}, max 8)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (clients must submit FieldValue.serverTimestamp(), immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "questionText",
+        "inputSource",
+        "subject",
+        "language",
+        "difficulty",
+        "finalAnswer",
+        "steps",
+        "keyConcept",
+        "bookmarked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user language, theme, and competitive target exam preferences synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID (immutable)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["EN", "HI", "MR"],
+          "description": "Preferred UI and AI output language."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "LIGHT", "DARK"],
+          "description": "Preferred Material 3 theme mode."
+        },
+        "targetExam": {
+          "type": "string",
+          "enum": ["JEE", "NEET", "UPSC", "MHT_CET", "SSC", "GATE", "CUSTOM"],
+          "description": "Optional saved competitive exam target."
+        },
+        "customExamName": {
+          "type": "string",
+          "description": "Optional custom competitive exam name when targetExam is CUSTOM (0-60 chars)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "language", "themeMode", "updatedAt"]
+    },
+    "PaperAnalysisReport": {
+      "title": "PaperAnalysisReport",
+      "description": "An AI-generated analysis of uploaded multi-year competitive exam papers with topic weightages, repeat trends, difficulty breakdown, and a personalized checkable study plan.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID (immutable)."
+        },
+        "examTrack": {
+          "type": "string",
+          "description": "Competitive exam name (1-60 chars)."
+        },
+        "examKey": {
+          "type": "string",
+          "description": "Canonical exam track key e.g. JEE_ADV, NEET, GATE (0-40 chars)."
+        },
+        "subjectFocus": {
+          "type": "string",
+          "description": "Optional subject or chapter filter (0-200 chars)."
+        },
+        "yearSpanLabel": {
+          "type": "string",
+          "description": "Year range analyzed, e.g. Last 5 Years (1-40 chars)."
+        },
+        "sourceSummary": {
+          "type": "string",
+          "description": "Short summary of uploaded PDFs, photos, or text (1-300 chars)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["EN", "HI", "MR"],
+          "description": "Output language of the report and study plan."
+        },
+        "planDays": {
+          "type": "integer",
+          "description": "Target study plan duration in days (1-365)."
+        },
+        "dailyHours": {
+          "type": "integer",
+          "description": "Daily study hours planned (1-16)."
+        },
+        "executiveSummary": {
+          "type": "string",
+          "description": "Concise AI strategy summary (1-2000 chars)."
+        },
+        "topics": {
+          "type": "array",
+          "description": "Ranked list of high-yield topic maps (1-25)."
+        },
+        "difficultyEasyPct": {
+          "type": "integer",
+          "description": "Estimated Easy question share (0-100)."
+        },
+        "difficultyMediumPct": {
+          "type": "integer",
+          "description": "Estimated Moderate question share (0-100)."
+        },
+        "difficultyHardPct": {
+          "type": "integer",
+          "description": "Estimated Hard question share (0-100)."
+        },
+        "questionTypes": {
+          "type": "array",
+          "description": "List of observed question-type distribution maps (max 10)."
+        },
+        "commonTraps": {
+          "type": "array",
+          "description": "List of examiner trap warning strings (max 10)."
+        },
+        "predictedQuestions": {
+          "type": "array",
+          "description": "List of AI-predicted practice question maps with step-by-step solutions (max 12)."
+        },
+        "expectedHotTopics": {
+          "type": "array",
+          "description": "List of expected high-probability focus strings (max 12)."
+        },
+        "strategyTips": {
+          "type": "array",
+          "description": "List of exam strategy tip strings (max 12)."
+        },
+        "studyPlanTasks": {
+          "type": "array",
+          "description": "Ordered list of checkable study plan task maps (1-40)."
+        },
+        "completedTaskIds": {
+          "type": "array",
+          "description": "List of completed study task ID strings (max 40)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "examTrack",
+        "yearSpanLabel",
+        "sourceSummary",
+        "language",
+        "planDays",
+        "dailyHours",
+        "executiveSummary",
+        "topics",
+        "difficultyEasyPct",
+        "difficultyMediumPct",
+        "difficultyHardPct",
+        "expectedHotTopics",
+        "strategyTips",
+        "studyPlanTasks",
+        "completedTaskIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChapterTestPaper": {
+      "title": "ChapterTestPaper",
+      "description": "A 50-MCQ chapter test paper generated from uploaded PDFs/notes or chapter/class/exam topic, supporting +4/-1 competitive (200 marks) or standard (50 x 1M) mode with AI explanations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID (immutable)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Generated or student-specified chapter test title (1-150 chars)."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Academic subject name (1-60 chars)."
+        },
+        "sourceSummary": {
+          "type": "string",
+          "description": "Short summary of uploaded chapter PDFs, photos, or syllabus query (1-300 chars)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["EN", "HI", "MR"],
+          "description": "Language of questions, model answers, and AI feedback."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["EASY", "MEDIUM", "HARD", "MIXED"],
+          "description": "Selected difficulty profile."
+        },
+        "scoringMode": {
+          "type": "string",
+          "enum": ["COMPETITIVE", "STANDARD"],
+          "description": "MCQ scoring rule: COMPETITIVE (50 x +4/-1 = 200M) or STANDARD (50 x +1/0 = 50M)."
+        },
+        "totalMarks": {
+          "type": "integer",
+          "description": "Maximum positive marks for the paper (1-200; 200 competitive, 50 standard, 40 legacy)."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Ordered list of MCQs (1-50 items)."
+        },
+        "submittedMcqAnswers": {
+          "type": "object",
+          "description": "Map of questionId to chosen MCQ option index."
+        },
+        "submittedTextAnswers": {
+          "type": "object",
+          "description": "Legacy map preserved as empty object for MCQ-only papers."
+        },
+        "grades": {
+          "type": "array",
+          "description": "Per-question grading breakdown (0-50 items, signed marks -1 to +4)."
+        },
+        "totalAwardedMarks": {
+          "type": "number",
+          "description": "Total awarded marks (-50 to +200)."
+        },
+        "overallFeedback": {
+          "type": "string",
+          "description": "Overall AI evaluation summary and revision recommendations (0-2000 chars)."
+        },
+        "graded": {
+          "type": "boolean",
+          "description": "Whether the latest attempt has been submitted and graded."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "sourceSummary",
+        "language",
+        "difficulty",
+        "totalMarks",
+        "questions",
+        "submittedMcqAnswers",
+        "submittedTextAnswers",
+        "grades",
+        "totalAwardedMarks",
+        "overallFeedback",
+        "graded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MindMapDocument": {
+      "title": "MindMapDocument",
+      "description": "An interactive visual mind map synthesized from uploaded chapter PDFs, photos, or personal notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID (immutable)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Chapter or notes title (1-150 chars)."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name (1-60 chars)."
+        },
+        "sourceSummary": {
+          "type": "string",
+          "description": "Short summary of uploaded files or notes (1-300 chars)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["EN", "HI", "MR"],
+          "description": "Output language of mind map nodes."
+        },
+        "centralTopic": {
+          "type": "string",
+          "description": "Central hub concept title (1-150 chars)."
+        },
+        "centralSummary": {
+          "type": "string",
+          "description": "Concise central overview (0-800 chars)."
+        },
+        "branches": {
+          "type": "array",
+          "description": "Ordered branch nodes with child concept nodes (1-8 branches)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "sourceSummary",
+        "language",
+        "centralTopic",
+        "centralSummary",
+        "branches",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PreparedChapterNote": {
+      "title": "PreparedChapterNote",
+      "description": "AI-prepared structured chapter notes with a 4-tier colourful concept flowchart and trilingual (EN/HI/MR) AI tutor scripts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID (immutable)."
+        },
+        "chapterName": {
+          "type": "string",
+          "description": "Chapter title entered by the student (1-140 chars)."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name (1-60 chars)."
+        },
+        "classOrExam": {
+          "type": "string",
+          "description": "Target class or competitive exam (1-80 chars)."
+        },
+        "overview": {
+          "type": "string",
+          "description": "Big-picture chapter summary (0-1200 chars)."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Detailed chapter concept sections (1-8)."
+        },
+        "keyFormulas": {
+          "type": "array",
+          "description": "High-yield formulas, laws, or facts (0-12)."
+        },
+        "workedExample": {
+          "type": "string",
+          "description": "Worked numerical or conceptual case example (0-1600 chars)."
+        },
+        "examTraps": {
+          "type": "array",
+          "description": "Common mistakes and tricky exceptions (0-8)."
+        },
+        "diagramTitle": {
+          "type": "string",
+          "description": "Visual flowchart heading (0-140 chars)."
+        },
+        "diagramNodes": {
+          "type": "array",
+          "description": "Flowchart concept nodes across CORE/MECHANISM/APPLICATION/TRAP tiers (1-10)."
+        },
+        "diagramEdges": {
+          "type": "array",
+          "description": "Directed concept connections between diagram nodes (0-16)."
+        },
+        "tutorExplanations": {
+          "type": "object",
+          "description": "Map of EN, HI, MR tutor explanation scripts."
+        },
+        "webSources": {
+          "type": "array",
+          "description": "Grounded syllabus reference URLs (0-5)."
+        },
+        "primaryLanguage": {
+          "type": "string",
+          "enum": ["EN", "HI", "MR"],
+          "description": "Student's active language when generated."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "chapterName",
+        "subject",
+        "classOrExam",
+        "overview",
+        "sections",
+        "keyFormulas",
+        "workedExample",
+        "examTraps",
+        "diagramTitle",
+        "diagramNodes",
+        "diagramEdges",
+        "tutorExplanations",
+        "webSources",
+        "primaryLanguage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TextbookPageAnalysis": {
+      "title": "TextbookPageAnalysis",
+      "description": "Line-by-line competitive exam questions (MCQs, trap alerts, Assertion-Reason) extracted from an uploaded textbook page photo, camera scan, or PDF page.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID (immutable)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Detected or user-provided chapter/page title (1-150 chars)."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name (1-60 chars)."
+        },
+        "examTrack": {
+          "type": "string",
+          "description": "Competitive exam track e.g. NEET, JEE, UPSC, MHT-CET (1-60 chars)."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["CAMERA", "GALLERY", "PDF_PAGE"],
+          "description": "How the textbook page was uploaded."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "description": "Short label of the camera capture, image, or PDF page (1-160 chars)."
+        },
+        "pdfPageNumber": {
+          "type": "integer",
+          "description": "Selected PDF page number (1-5000)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["EN", "HI", "MR"],
+          "description": "Output language of the extracted questions and explanations."
+        },
+        "pageSummary": {
+          "type": "string",
+          "description": "Concise overview of the textbook page (0-1200 chars)."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Line-by-line extracted MCQ, Trap Alert, and Assertion-Reason questions (1-40)."
+        },
+        "attemptedAnswers": {
+          "type": "object",
+          "description": "Map of line question ID to selected option index (0-3)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "examTrack",
+        "sourceType",
+        "sourceLabel",
+        "pdfPageNumber",
+        "language",
+        "pageSummary",
+        "questions",
+        "attemptedAnswers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyPlan": {
+      "title": "StudyPlan",
+      "description": "AI-generated personalized daily study timetable tailored to the student's exam date, daily study hours, and weak areas.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner Firebase UID (immutable)." },
+        "title": { "type": "string", "description": "Plan title (1-140 chars)." },
+        "examTrack": { "type": "string", "description": "Target exam name (1-60 chars)." },
+        "examDateLabel": { "type": "string", "description": "Target exam date text (1-40 chars)." },
+        "daysRemaining": { "type": "integer", "description": "Days until exam (1-1000)." },
+        "dailyHours": { "type": "integer", "description": "Planned daily study hours (1-16)." },
+        "weakAreas": { "type": "array", "description": "Weak chapters or topics prioritized (0-12)." },
+        "language": { "type": "string", "enum": ["EN", "HI", "MR"] },
+        "strategyOverview": { "type": "string", "description": "High-level preparation guidance (0-1600 chars)." },
+        "tasks": { "type": "array", "description": "Ordered daily timetable slot maps (1-60)." },
+        "completedTaskIds": { "type": "array", "description": "Completed timetable task IDs (0-60)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "examTrack", "examDateLabel", "daysRemaining",
+        "dailyHours", "weakAreas", "language", "strategyOverview",
+        "tasks", "completedTaskIds", "createdAt", "updatedAt"
+      ]
+    },
+    "FlashcardItem": {
+      "title": "FlashcardItem",
+      "description": "Spaced-repetition SM-2 flashcard for Smart Revision.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "front": { "type": "string" },
+        "back": { "type": "string" },
+        "hint": { "type": "string" },
+        "language": { "type": "string", "enum": ["EN", "HI", "MR"] },
+        "intervalDays": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "repetitions": { "type": "integer" },
+        "nextReviewEpochMs": { "type": "integer" },
+        "lastReviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "subject", "topic", "front", "back", "hint",
+        "language", "intervalDays", "easeFactor", "repetitions",
+        "nextReviewEpochMs", "createdAt", "updatedAt"
+      ]
+    },
+    "MistakeEntry": {
+      "title": "MistakeEntry",
+      "description": "Auto-captured incorrectly answered question with AI explanation of why the selected option was wrong.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionText": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "sourceFeature": { "type": "string" },
+        "options": { "type": "array" },
+        "selectedIndex": { "type": "integer" },
+        "correctIndex": { "type": "integer" },
+        "selectedAnswer": { "type": "string" },
+        "correctAnswer": { "type": "string" },
+        "wrongReason": { "type": "string" },
+        "conceptFix": { "type": "string" },
+        "language": { "type": "string", "enum": ["EN", "HI", "MR"] },
+        "resolved": { "type": "boolean" },
+        "reviewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "questionText", "subject", "topic", "sourceFeature",
+        "options", "selectedIndex", "correctIndex", "selectedAnswer",
+        "correctAnswer", "wrongReason", "conceptFix", "language",
+        "resolved", "reviewCount", "createdAt", "updatedAt"
+      ]
+    },
+    "AnswerEvaluation": {
+      "title": "AnswerEvaluation",
+      "description": "AI rubric-based evaluation of a student's written/handwritten subjective answer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examTrack": { "type": "string" },
+        "subject": { "type": "string" },
+        "questionPrompt": { "type": "string" },
+        "studentAnswerText": { "type": "string" },
+        "maxMarks": { "type": "number" },
+        "awardedMarks": { "type": "number" },
+        "overallFeedback": { "type": "string" },
+        "criteriaBreakdown": { "type": "array" },
+        "strengths": { "type": "array" },
+        "improvements": { "type": "array" },
+        "modelRewrite": { "type": "string" },
+        "language": { "type": "string", "enum": ["EN", "HI", "MR"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "examTrack", "subject", "questionPrompt", "studentAnswerText",
+        "maxMarks", "awardedMarks", "overallFeedback", "criteriaBreakdown",
+        "strengths", "improvements", "modelRewrite", "language",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "PerformanceLog": {
+      "title": "PerformanceLog",
+      "description": "Logged practice or mock test performance telemetry for analytics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sourceFeature": { "type": "string" },
+        "examTrack": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "skippedCount": { "type": "integer" },
+        "scoredMarks": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "accuracyPercent": { "type": "integer" },
+        "avgSecondsPerQuestion": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "sourceFeature", "examTrack", "subject", "topic",
+        "totalQuestions", "correctCount", "wrongCount", "skippedCount",
+        "scoredMarks", "maxMarks", "accuracyPercent",
+        "avgSecondsPerQuestion", "durationSeconds", "createdAt", "updatedAt"
+      ]
+    },
+    "UserStudyStats": {
+      "title": "UserStudyStats",
+      "description": "User streak, XP, accuracy summary, and leaderboard opt-in state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "targetExam": { "type": "string" },
+        "totalXp": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "lastActiveDayKey": { "type": "string" },
+        "totalQuestionsSolved": { "type": "integer" },
+        "totalCorrect": { "type": "integer" },
+        "totalStudyMinutes": { "type": "integer" },
+        "optedInLeaderboard": { "type": "boolean" },
+        "friendCircleIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "photoUrl", "targetExam", "totalXp",
+        "currentStreak", "longestStreak", "lastActiveDayKey",
+        "totalQuestionsSolved", "totalCorrect", "totalStudyMinutes",
+        "optedInLeaderboard", "friendCircleIds", "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Opt-in public leaderboard profile showing only study rank metrics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "targetExam": { "type": "string" },
+        "totalXp": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "accuracyPercent": { "type": "integer" },
+        "totalSolved": { "type": "integer" },
+        "optedIn": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "photoUrl", "targetExam", "totalXp",
+        "currentStreak", "accuracyPercent", "totalSolved", "optedIn", "updatedAt"
+      ]
+    },
+    "FriendCircle": {
+      "title": "FriendCircle",
+      "description": "Private study circle joined by invite code (document ID equals inviteCode).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "memberNames": { "type": "object" },
+        "memberScores": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "inviteCode", "ownerUid", "memberUids",
+        "memberNames", "memberScores", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/studyItems/{itemId}": {
+      "schema": { "$ref": "#/entities/StudyItem" },
+      "description": "User-scoped homework solutions, cached short notes, and practice MCQs."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User-scoped language and theme preferences (document ID 'main')."
+    },
+    "/users/{userId}/paperAnalyses/{reportId}": {
+      "schema": { "$ref": "#/entities/PaperAnalysisReport" },
+      "description": "User-scoped AI past-paper analysis reports and synced study plan checklist progress."
+    },
+    "/users/{userId}/chapterTests/{testId}": {
+      "schema": { "$ref": "#/entities/ChapterTestPaper" },
+      "description": "User-scoped 50-MCQ (and legacy 40M) chapter test papers, student answers, and +4/-1 or +1 grading reports."
+    },
+    "/users/{userId}/mindMaps/{mapId}": {
+      "schema": { "$ref": "#/entities/MindMapDocument" },
+      "description": "User-scoped interactive AI mind maps generated from chapters or notes."
+    },
+    "/users/{userId}/chapterNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/PreparedChapterNote" },
+      "description": "User-scoped prepared chapter notes with visual diagrams and trilingual EN/HI/MR tutor explanations."
+    },
+    "/users/{userId}/pageQuestions/{pageId}": {
+      "schema": { "$ref": "#/entities/TextbookPageAnalysis" },
+      "description": "User-scoped line-by-line textbook page exam question banks and practice attempts."
+    },
+    "/users/{userId}/studyPlans/{planId}": {
+      "schema": { "$ref": "#/entities/StudyPlan" },
+      "description": "User-scoped AI daily study plans and completion tracking."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/FlashcardItem" },
+      "description": "User-scoped SM-2 spaced repetition flashcards."
+    },
+    "/users/{userId}/mistakes/{mistakeId}": {
+      "schema": { "$ref": "#/entities/MistakeEntry" },
+      "description": "User-scoped auto-captured mistake notebook entries."
+    },
+    "/users/{userId}/evaluatedAnswers/{evalId}": {
+      "schema": { "$ref": "#/entities/AnswerEvaluation" },
+      "description": "User-scoped subjective answer rubric evaluations."
+    },
+    "/users/{userId}/performanceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/PerformanceLog" },
+      "description": "User-scoped performance analytics session logs."
+    },
+    "/users/{userId}/stats/{statId}": {
+      "schema": { "$ref": "#/entities/UserStudyStats" },
+      "description": "User-scoped streak, XP, and study stats (document ID 'main')."
+    },
+    "/leaderboard/{entryUid}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in public leaderboard entries."
+    },
+    "/friendCircles/{circleId}": {
+      "schema": { "$ref": "#/entities/FriendCircle" },
+      "description": "Invite-code-based friend circles."
+    }
+  }
+}

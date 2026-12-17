@@ -1,0 +1,6 @@
+{
+  "name": "GyanPath",
+  "description": "Homework Helper AI Android app with camera scan, gallery upload, typed questions, step-by-step explanations, short notes, and interactive MCQs in English, Hindi, and Marathi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
